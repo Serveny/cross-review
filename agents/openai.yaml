@@ -1,0 +1,3 @@
+interface:
+  display_name: "Cross Review"
+  short_description: "Iterate with independent reviewers from other model families"
