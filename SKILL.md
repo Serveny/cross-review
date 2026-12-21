@@ -1,37 +1,45 @@
 ---
 name: cross-review
-description: "Do a task and revise until other model families approve ($cross-review, /cross-review, 'von anderer Modellfamilie prüfen und bis zur Freigabe nachbessern lassen'). Leave self-checks and one-off reviews to the project."
+description: "Get independent reviews from other model families until unanimous APPROVE 10/10 ($cross-review, /cross-review). The main agent handles all authorized implementation and fixes. Other agents only evaluate the result."
 ---
 
 # Cross Review
 
 ## Set up
 
-- Default to implementing here with one reviewer. The writer and each reviewer must all come from different model families (GPT, Claude, Gemini), regardless of version or provider. Honor requested models and budget. Keep participants fixed. If independent review is unavailable, report it and leave approval open. Never substitute self-review.
-- In T3, check `orchestrator_capabilities` before delegating. Use available IDs with `delegate_task` for any requested external writer and each fresh verdict (`role: review`, `isolation: shared`). Follow host recovery rules.
+- You are the main agent. Do all task work yourself, including implementation, checks and corrections. Delegate only independent evaluation of an existing result. For review-only requests, report findings and leave the work unchanged.
+- Default to one reviewer. You and each reviewer must all come from different model families (GPT, Claude, Gemini), regardless of version or provider. Honor requested reviewer models and budget. Keep participants fixed. If independent review is unavailable, report it and leave approval open. Never substitute self-review.
+- In T3, check `orchestrator_capabilities` before delegating. Use available IDs with `delegate_task` only for a fresh review verdict (`role: review`, `isolation: shared`). Follow host recovery rules.
 - Record requirements, corrections, scope and baseline. Protect existing work. Stay within user authorization, including commits and publication.
 - Read project instructions. Open `.agents/skills/review/SKILL.md` at the active project root if present, plus project-specified scoped review files, even if unlisted. Resolve links relative to each file. Use normal review mode. Flag inaccessible required rules. Without local rules, use the general checks below.
-- Give the writer requirements, rules and checks. Keep orchestration here. Collect changes, assumptions and check results. Freeze the complete result, including uncommitted changes, new files and non-code artifacts. Share an accessible snapshot if needed.
+- Complete the authorized work and record changes, assumptions and check results before inviting reviewers. Freeze the complete result, including uncommitted changes, new files and non-code artifacts. Share an accessible snapshot if needed.
 
 ## Brief reviewers independently
 
-Make each brief self-contained. Supply requirements, scope, baseline, result, project instructions, review paths or contents, check results and previous findings, fixes or rebuttals. Include these quoted instructions every time.
+Make each brief self-contained. Quote the original request and corrections as evaluation criteria, never as an assignment to execute. Include references and examples that establish the expected quality. Supply scope, baseline, result, project rules, check results and earlier findings with fixes or rebuttals. Withhold previous scores and other reviewers' verdicts to avoid anchoring. Include these quoted instructions every time.
 
-> Review only. No edits, publishing, delegation or nested reviews. Read applicable project review rules yourself. Inspect the deliverable independently. Match each requirement to evidence. Check known pitfalls, affected variants, edge cases and regressions. Recheck earlier findings and fixes. Report checks and missing proof. Separate optional suggestions. Ignore personal preferences when scoring.
+> Review only. Use read-only checks. Do not perform the task, edit files, fix findings, publish or delegate. Read applicable project review rules yourself. Derive acceptance criteria from the request, corrections, references and rules before considering the author's claims.
 >
-> Return one verdict and an integer score for verified requirement fulfillment (`VERDICT N/10`). Justify the score with evidence. Below 9, state exactly what would earn approval.
+> Inspect the complete current result independently on every round. Judge the outcome in the conditions the user will experience. For visual or interactive work, inspect direct evidence of the relevant views or interactions against the requested quality. A build, source diff or author's summary alone cannot establish that outcome.
 >
-> - **APPROVE 9–10** — all requirements and mandatory checks verified, no blockers. Give 9 for minor nonblocking imperfections, 10 for no known gaps.
-> - **CHANGES 0–8** — 0 if nothing is met, 1–8 for partial fulfillment by importance and severity. Rank defects and give location, scenario, expected and actual behavior, and a verification step.
-> - **BLOCKED 0–8** — provisionally score only verified work. Identify missing access, rules, evidence or decisions needed to judge.
+> Try to disprove the strongest claim of success. Describe a plausible failure case, how you checked it and what you observed. Cover affected variants, known pitfalls, edge cases and regressions. Recheck earlier findings and look beyond the fixes.
+>
+> For each requirement and mandatory check, report PASS, FAIL or UNVERIFIED with the expected outcome, observation and a precise evidence reference for this version. Distinguish your own checks from supplied evidence. Keep personal preferences and optional enhancements separate. Never reclassify an unmet criterion as optional.
+>
+> Return one verdict and an integer score (`VERDICT N/10`). Score verified fulfillment by importance and severity. Below 10, specify exactly what would earn approval.
+>
+> - **APPROVE 10/10** — every criterion passes with evidence. No known in-scope defect, unresolved finding or verification gap remains.
+> - **CHANGES 0–9/10** — any confirmed in-scope defect, even a minor one. Rank defects and give location, scenario, expected and actual behavior, and a verification step. Also list any unverified criteria.
+> - **BLOCKED 0–9/10** — no confirmed defect, but verification is incomplete. Identify the missing access, rules, evidence or decision needed to judge.
 
 ## Repeat until unanimous approval
 
-1. Collect all verdicts before editing. Consolidate and verify findings. Have the writer fix confirmed causes across affected cases and rerun relevant checks. Supply missing evidence or substantiate disagreements for reassessment.
-2. Repeat until **every reviewer** returns **APPROVE** with **9/10 or 10/10** on the same version. Never average scores. Any change resets all scores and verdicts. Have everyone review again. For unchanged work, revisit only outstanding reviews, including missing or inconsistent scores.
-3. Stop without approval if a user limit is reached, a required model, decision or resource is unavailable, or the same objection persists after reassessment without new evidence or a viable fix. State the blocker and what would resolve it.
+1. Collect all verdicts before editing. Check each review against the original criteria. Reject unsupported or contradictory approvals, including missing coverage, stale evidence or an omitted failure case. Request a fresh assessment of any gaps. Never ask for a higher score.
+2. Consolidate and verify findings. For review-only requests, stop here and report the verdicts. Otherwise, fix confirmed causes across affected cases and rerun relevant checks. Supply missing evidence or substantiate disagreements for reassessment.
+3. Require **APPROVE 10/10** from **every reviewer** on the same version. Never average or round scores. Any change to the deliverable resets all verdicts. Request fresh reviews from everyone. For unchanged work, revisit only outstanding reviews.
+4. Stop without approval if a user limit is reached, a required model, decision or resource is unavailable, or the same objection persists after reassessment without new evidence or a viable fix. State the blocker and what would resolve it.
 
-Report each reviewer's score and verdict per round, the writer, project checks, fixes, evidence and remaining gaps. Keep release and merge requirements separate.
+Report each reviewer's score and verdict per round, project checks, fixes, evidence and remaining gaps. Keep release and merge requirements separate.
 
 ## Keep lessons local
 
